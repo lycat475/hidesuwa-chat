@@ -1,0 +1,17 @@
+{
+  "name": "memo",
+  "productName": "Memo",
+  "version": "1.0.0",
+  "description": "Memo",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --show",
+    "package": "electron-packager . Memo --platform=win32 --arch=x64 --icon=app/assets/icon.ico --asar --overwrite --out=dist --ignore=\"^/(data|dist|node_modules|og_icon\\.(png|ico)|test-rpc\\.cjs|cdp-test\\.cjs|tmp-clip|cdp-.*\\.png|README\\.md)\" --win32metadata.ProductName=Memo --win32metadata.FileDescription=Memo --win32metadata.OriginalFilename=Memo.exe --win32metadata.InternalName=Memo --win32metadata.CompanyName=Memo"
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "@electron/packager": "^20.3.1"
+  }
+}

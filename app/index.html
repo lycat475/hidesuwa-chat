@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bar">
+    <div id="grip" aria-hidden="true"></div>
+    <input id="input" type="text" placeholder="Type..." spellcheck="false" autocomplete="off" autocapitalize="off">
+    <button id="indicator" title="" tabindex="-1" aria-label="Status"></button>
+  </div>
+
+  <div id="replyPanel" hidden>
+    <div id="replyText"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
