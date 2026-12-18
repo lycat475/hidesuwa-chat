@@ -244,8 +244,9 @@ static void ensureDir(const wstring& p) {
 // In single-exe (ADS) mode, state paths like "hidesuwa-ads:\sessions\latest.json" map
 // to NTFS alternate data streams on the exe itself: <exe>:sessions_latest.json.
 static wstring physicalPath(const wstring& path) {
-  if (!g_useAds || path.compare(0, 9, kAdsPrefix) != 0) return path;
-  wstring name = path.substr(9);
+  size_t prefixLen = wcslen(kAdsPrefix);
+  if (!g_useAds || path.compare(0, prefixLen, kAdsPrefix) != 0) return path;
+  wstring name = path.substr(prefixLen);
   size_t i = 0;
   while (i < name.size() && (name[i] == L'\\' || name[i] == L'/')) i++;
   name = name.substr(i);
@@ -280,7 +281,7 @@ static bool readFileUtf8(const wstring& path, string& out) {
 }
 
 static bool writeFileUtf8(const wstring& path, const string& data) {
-  if (g_useAds && path.compare(0, 9, kAdsPrefix) == 0) {
+  if (g_useAds && path.compare(0, wcslen(kAdsPrefix), kAdsPrefix) == 0) {
     wstring phys = physicalPath(path);
     HANDLE h = CreateFileW(phys.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, CREATE_ALWAYS,
                            FILE_ATTRIBUTE_NORMAL, nullptr);

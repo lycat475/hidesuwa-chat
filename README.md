@@ -64,7 +64,7 @@
 
 ## 构建
 
-- **轻量版**：需要 MinGW-w64 的 `g++`/`windres`（依次查找 `MINGW_ROOT`、`C:\mingw64\bin`、PATH）。执行 `powershell -File lite\build.ps1` 生成 `dist\hidesuwa-chat.exe`（`-EmbedKey` 时生成 `dist\hidesuwa-chat-special.exe`）；`-EmbedKey` 可内置 `DEEPSEEK_API_KEY`（产物含 Key，切勿分发）。源码在 `lite\`（`memo.cpp`、`agent.hpp`、`render.hpp`、`json.hpp`），图标 `lite\icon.ico` 不随仓库发布（缺失时编译报错）。
+- **轻量版**：需要 MinGW-w64 的 `g++`/`windres`（依次查找 `MINGW_ROOT`、`C:\mingw64\bin`、PATH）。执行 `powershell -File lite\build.ps1` 生成 `dist\hidesuwa-chat.exe`（`-EmbedKey` 时生成 `dist\hidesuwa-chat-special.exe`）；`-EmbedKey` 会读取 `DEEPSEEK_API_KEY` 环境变量，没有则在终端里隐藏输入提示你填写，并把 Key 内置进产物（产物含 Key，切勿分发）。源码在 `lite\`（`memo.cpp`、`agent.hpp`、`render.hpp`、`json.hpp`），图标 `lite\icon.ico` 不随仓库发布（缺失时编译报错）。
 - **Electron 原型**：`main.js`、`app\`、`preload.js` 等仅作为源码留在仓库，不随 Release 发布。
 
 ## 注意

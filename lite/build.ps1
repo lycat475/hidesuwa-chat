@@ -18,8 +18,15 @@ try {
     if ([string]::IsNullOrWhiteSpace($key)) {
       $key = (Get-ItemProperty -Path 'HKCU:\Environment' -Name 'DEEPSEEK_API_KEY' -ErrorAction SilentlyContinue).DEEPSEEK_API_KEY
     }
-    if ([string]::IsNullOrWhiteSpace($key)) { throw 'DEEPSEEK_API_KEY not found in environment or HKCU\Environment' }
-    $key = $key.Trim()
+    if ([string]::IsNullOrWhiteSpace($key)) {
+      $sec = Read-Host 'Enter the DeepSeek API Key to embed (hidden input)' -AsSecureString
+      $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+      try { $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
+      finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+    }
+    $key = "$key".Trim()
+    if ([string]::IsNullOrWhiteSpace($key)) { throw 'No API key was provided' }
+    if ($key -notmatch '^sk-[A-Za-z0-9_\-]{20,}$') { throw 'API key format looks wrong (expected sk-...)' }
     if ($key -match '["\\\r\n]') { throw 'DEEPSEEK_API_KEY contains unexpected characters' }
     $content = "#pragma once`r`n#define MEMO_BUILTIN_KEY L`"$key`"`r`n"
     Set-Content -Path $header -Value $content -Encoding ASCII -NoNewline
@@ -32,7 +39,17 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "link failed" }
   New-Item -ItemType Directory -Force -Path (Join-Path (Split-Path -Parent $root) 'dist') | Out-Null
   $outName = if ($EmbedKey) { 'hidesuwa-chat-special.exe' } else { 'hidesuwa-chat.exe' }
-  Copy-Item memo.exe (Join-Path (Split-Path -Parent $root) "dist\$outName") -Force
+  $dstExe = Join-Path (Split-Path -Parent $root) "dist\$outName"
+  $procName = $outName -replace '\.exe$', ''
+  Get-Process -Name $procName -ErrorAction SilentlyContinue | ForEach-Object {
+    Write-Host "Stopping running $procName (PID $($_.Id))..."
+    Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+  }
+  Start-Sleep -Milliseconds 400
+  Copy-Item memo.exe $dstExe -Force
+  # Special builds must use the newly embedded key: drop any old key stream on the exe.
+  Remove-Item -Path $dstExe -Stream 'api_key.txt' -ErrorAction SilentlyContinue
+  if (-not $EmbedKey) { Remove-Item -Path $dstExe -Stream 'api_key.txt' -ErrorAction SilentlyContinue }
   Get-Item (Join-Path (Split-Path -Parent $root) "dist\$outName") | Select-Object FullName, Length, LastWriteTime
 } finally {
   if ($EmbedKey -and (Test-Path $header)) { Remove-Item $header -Force }
